@@ -309,6 +309,7 @@ def test_since_previous_watch_reuses_recorded_dates_and_real_pipeline(monkeypatc
     date_window.apply(conn, routine, later_params, now=datetime(2026, 12, 9, tzinfo=UTC), tz=UTC)
     assert later_params["date_from"] == "2026-12-04"
     tape = _enable(monkeypatch, root, "replay")
+    made_on = datetime.fromisoformat(tape.recorded_at)
     _no_wire(monkeypatch)
     for _ in range(2):
         engine = SweepEngine(db_conn=conn, config={})
@@ -328,7 +329,7 @@ def test_since_previous_watch_reuses_recorded_dates_and_real_pipeline(monkeypatc
         record = search_record.build(conn, execution)
         assert tape.message in record["coverage"]["summary"]
         markdown = search_record.to_markdown(record)
-        assert "Source replay uses a recording made on November" in markdown
+        assert f"Source replay uses a recording made on {made_on:%B} {made_on.day}, {made_on.year}" in markdown
         assert "from 2026-11-04" in markdown
     assert len(wire[1]) == 1
 
