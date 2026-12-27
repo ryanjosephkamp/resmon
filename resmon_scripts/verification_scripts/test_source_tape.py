@@ -328,7 +328,9 @@ def test_since_previous_watch_reuses_recorded_dates_and_real_pipeline(monkeypatc
         record = search_record.build(conn, execution)
         assert tape.message in record["coverage"]["summary"]
         markdown = search_record.to_markdown(record)
-        assert "Source replay uses a recording made on November" in markdown
+        # The tape is recorded now, so its day comes from the tape, not a fixed month.
+        day = datetime.fromisoformat(tape.recorded_at).date()
+        assert f"Source replay uses a recording made on {day:%B} {day.day}, {day.year}" in markdown
         assert "from 2026-11-04" in markdown
     assert len(wire[1]) == 1
 
